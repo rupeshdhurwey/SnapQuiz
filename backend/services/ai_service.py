@@ -24,6 +24,7 @@ def generate_test_question() -> GeneratedQuestion:
         "explanation": "RAM stands for Random Access Memory.",
         "source_text": "RAM stands for Random Access Memory.",
         "page_number": 1,
+        "topic": "Computer Memory",
     }
 
     return GeneratedQuestion.model_validate(question_data)

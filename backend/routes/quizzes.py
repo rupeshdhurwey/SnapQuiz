@@ -24,6 +24,7 @@ from services.attempt_storage import save_quiz_attempt
 from fastapi import Query
 from services.attempt_history import get_attempt_history
 from services.analytics_service import get_user_analytics
+from services.recommendation_service import generate_recommendations
 
 
 logger = logging.getLogger(__name__)
@@ -197,27 +198,31 @@ def list_quiz_attempts(
 
 @router.get("/analytics")
 def get_analytics(
-    current_user: dict = Depends(get_current_user)
+    current_user: dict = Depends(get_current_user),
 ):
     user_id = current_user["id"]
 
     try:
         analytics = get_user_analytics(user_id)
 
+        # Generate personalized recommendations
+        analytics["recommendations"] = (
+            generate_recommendations(analytics)
+        )
+
         return {
             "success": True,
-            "analytics": analytics
+            "analytics": analytics,
         }
 
     except Exception as exc:
-
         logger.exception(
             "Failed to fetch user analytics"
         )
 
         raise HTTPException(
             status_code=500,
-            detail="Unable to fetch analytics"
+            detail="Unable to fetch analytics",
         ) from exc
 
 

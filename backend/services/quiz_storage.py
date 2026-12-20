@@ -100,7 +100,7 @@ def save_generated_quiz(
             "options": question.options,
             "correct_option": correct_option,
             "explanation": question.explanation,
-            "topic": "General",
+            "topic": question.topic.strip() or "General",
             "source_quote": question.source_text,
             "position": position,
         })

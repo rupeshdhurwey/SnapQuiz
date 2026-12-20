@@ -1,16 +1,24 @@
+import logging
 import httpx
 
 from fastapi import Depends, HTTPException
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi.security import (
+    HTTPBearer,
+    HTTPAuthorizationCredentials,
+)
 
 from config import settings
 
+
+logger = logging.getLogger(__name__)
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
 async def get_current_user(
-    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
+    credentials: HTTPAuthorizationCredentials = Depends(
+        bearer_scheme
+    ),
 ):
     if credentials is None:
         raise HTTPException(
@@ -31,11 +39,16 @@ async def get_current_user(
                 },
             )
 
-    except httpx.RequestError:
+    except httpx.RequestError as exc:
+        logger.error(
+            "Supabase authentication request failed: %s",
+            type(exc).__name__,
+        )
+
         raise HTTPException(
             status_code=503,
             detail="Authentication service unavailable",
-        )
+        ) from exc
 
     if response.status_code in (401, 403):
         raise HTTPException(
@@ -45,6 +58,11 @@ async def get_current_user(
         )
 
     if response.status_code != 200:
+        logger.error(
+            "Supabase authentication returned status: %s",
+            response.status_code,
+        )
+
         raise HTTPException(
             status_code=503,
             detail="Authentication verification failed",

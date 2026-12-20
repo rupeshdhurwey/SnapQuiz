@@ -19,6 +19,12 @@ class GeneratedQuestion(BaseModel):
 
     page_number: int = Field(ge=1)
 
+    topic: str = Field(
+    default="General",
+    min_length=1,
+    max_length=100
+)
+
     @model_validator(mode="after")
     def validate_question(self):
 

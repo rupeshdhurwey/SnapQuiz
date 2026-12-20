@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useLocation, Link } from "react-router-dom";
 
@@ -28,8 +27,11 @@ import {
 } from "recharts";
 
 import { getAnalytics } from "../../services/quizService";
+
 import DifficultyPerformance from "../../components/dashboard/DifficultyPerformance";
 import SubjectPerformance from "../../components/dashboard/SubjectPerformance";
+import TopicPerformance from "../../components/dashboard/TopicPerformance";
+import WeakTopicCard from "../../components/dashboard/WeakTopicCard";
 
 export default function Analytics() {
   const [analytics, setAnalytics] = useState(null);
@@ -42,6 +44,12 @@ export default function Analytics() {
   const isPreview = pathname.startsWith(
     "/dashboard-preview"
   );
+
+  const basePath = isPreview
+    ? "/dashboard-preview"
+    : "/dashboard";
+
+  // Fetch analytics from backend
 
   useEffect(() => {
     let active = true;
@@ -93,6 +101,8 @@ export default function Analytics() {
     };
   }, [isPreview, refreshKey]);
 
+  // Statistics cards
+
   const statCards = [
     {
       title: "Total Attempts",
@@ -116,8 +126,10 @@ export default function Analytics() {
     },
   ];
 
+  // Learning progress chart
+
   const chartData = (
-    analytics?.performance_trend || []
+    analytics?.performance_trend ?? []
   ).map((attempt, index) => ({
     name: `A${index + 1}`,
     score: Number(attempt.score),
@@ -126,19 +138,22 @@ export default function Analytics() {
     ).toLocaleString("en-IN"),
   }));
 
+  // Topic analytics
+
+  const topics = analytics?.topic_performance ?? [];
+
+  const weakTopics = analytics?.weak_topics ?? [];
+
   return (
     <section className="space-y-8">
 
       {/* Page Header */}
 
-      <div className="flex flex-wrap items-center
-      justify-between gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-5">
 
         <div>
 
-          <div className="flex items-center gap-2
-          text-primary text-xs font-semibold
-          tracking-widest">
+          <div className="flex items-center gap-2 text-primary text-xs font-semibold tracking-widest">
 
             <BrainCircuit size={18} />
 
@@ -146,8 +161,7 @@ export default function Analytics() {
 
           </div>
 
-          <h1 className="mt-4 text-3xl md:text-4xl
-          font-heading font-bold">
+          <h1 className="mt-4 text-3xl md:text-4xl font-heading font-bold">
 
             Performance Analytics
 
@@ -169,11 +183,7 @@ export default function Analytics() {
             onClick={() =>
               setRefreshKey((previous) => previous + 1)
             }
-            className="flex items-center gap-2
-            rounded-xl border border-border
-            bg-surface px-5 py-3 text-sm
-            hover:border-primary/50
-            disabled:opacity-50"
+            className="flex items-center gap-2 rounded-xl border border-border bg-surface px-5 py-3 text-sm hover:border-primary/50 disabled:opacity-50"
           >
 
             <RefreshCw
@@ -192,8 +202,7 @@ export default function Analytics() {
 
       {isPreview ? (
 
-        <div className="rounded-2xl border
-        border-border bg-surface p-10 text-center">
+        <div className="rounded-2xl border border-border bg-surface p-10 text-center">
 
           <BrainCircuit
             size={42}
@@ -201,7 +210,9 @@ export default function Analytics() {
           />
 
           <h2 className="mt-4 text-xl font-heading">
+
             Sign in to view your analytics
+
           </h2>
 
         </div>
@@ -210,8 +221,7 @@ export default function Analytics() {
 
         /* Loading State */
 
-        <div className="flex items-center
-        justify-center gap-3 py-20 text-muted">
+        <div className="flex items-center justify-center gap-3 py-20 text-muted">
 
           <LoaderCircle
             size={30}
@@ -226,11 +236,9 @@ export default function Analytics() {
 
         /* Error State */
 
-        <div className="rounded-2xl border
-        border-red-500/20 bg-red-500/10 p-6">
+        <div className="rounded-2xl border border-red-500/20 bg-red-500/10 p-6">
 
-          <div className="flex items-center
-          gap-3 text-red-400">
+          <div className="flex items-center gap-3 text-red-400">
 
             <AlertCircle size={22} />
 
@@ -245,7 +253,9 @@ export default function Analytics() {
             }
             className="mt-4 text-primary"
           >
+
             Try Again
+
           </button>
 
         </div>
@@ -254,16 +264,14 @@ export default function Analytics() {
 
         /* Empty State */
 
-        <div className="rounded-2xl border
-        border-border bg-surface p-12 text-center">
+        <div className="rounded-2xl border border-border bg-surface p-12 text-center">
 
           <BrainCircuit
             size={48}
             className="mx-auto text-primary"
           />
 
-          <h2 className="mt-5 text-xl
-          font-heading font-bold">
+          <h2 className="mt-5 text-xl font-heading font-bold">
 
             No performance data yet
 
@@ -277,10 +285,8 @@ export default function Analytics() {
           </p>
 
           <Link
-            to="/dashboard/quizzes"
-            className="mt-6 inline-flex items-center
-            gap-2 rounded-xl bg-primary px-6
-            py-3 font-semibold text-black"
+            to={`${basePath}/quizzes`}
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 font-semibold text-black"
           >
 
             Start Practising
@@ -297,8 +303,7 @@ export default function Analytics() {
 
           {/* Statistics Cards */}
 
-          <div className="grid grid-cols-1
-          sm:grid-cols-2 xl:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
 
             {statCards.map((item) => {
               const Icon = item.icon;
@@ -307,14 +312,10 @@ export default function Analytics() {
 
                 <article
                   key={item.title}
-                  className="rounded-2xl border
-                  border-border bg-surface p-6"
+                  className="rounded-2xl border border-border bg-surface p-6"
                 >
 
-                  <div className="w-12 h-12
-                  rounded-xl bg-primary/10
-                  text-primary flex items-center
-                  justify-center">
+                  <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
 
                     <Icon size={25} />
 
@@ -326,8 +327,7 @@ export default function Analytics() {
 
                   </p>
 
-                  <h2 className="mt-2 text-3xl
-                  font-heading font-bold">
+                  <h2 className="mt-2 text-3xl font-heading font-bold">
 
                     {item.value}
 
@@ -342,11 +342,9 @@ export default function Analytics() {
 
           {/* Answer Statistics */}
 
-          <div className="grid grid-cols-1
-          md:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
 
-            <article className="rounded-2xl border
-            border-border bg-surface p-6">
+            <article className="rounded-2xl border border-border bg-surface p-6">
 
               <ListChecks
                 size={26}
@@ -354,17 +352,20 @@ export default function Analytics() {
               />
 
               <p className="mt-4 text-sm text-muted">
+
                 Questions Attempted
+
               </p>
 
               <h2 className="mt-2 text-3xl font-bold">
+
                 {analytics.total_questions}
+
               </h2>
 
             </article>
 
-            <article className="rounded-2xl border
-            border-border bg-surface p-6">
+            <article className="rounded-2xl border border-border bg-surface p-6">
 
               <CheckCircle2
                 size={26}
@@ -372,11 +373,12 @@ export default function Analytics() {
               />
 
               <p className="mt-4 text-sm text-muted">
+
                 Correct Answers
+
               </p>
 
-              <h2 className="mt-2 text-3xl
-              font-bold text-green-400">
+              <h2 className="mt-2 text-3xl font-bold text-green-400">
 
                 {analytics.correct_answers}
 
@@ -384,8 +386,7 @@ export default function Analytics() {
 
             </article>
 
-            <article className="rounded-2xl border
-            border-border bg-surface p-6">
+            <article className="rounded-2xl border border-border bg-surface p-6">
 
               <XCircle
                 size={26}
@@ -393,11 +394,12 @@ export default function Analytics() {
               />
 
               <p className="mt-4 text-sm text-muted">
+
                 Incorrect Answers
+
               </p>
 
-              <h2 className="mt-2 text-3xl
-              font-bold text-red-400">
+              <h2 className="mt-2 text-3xl font-bold text-red-400">
 
                 {analytics.incorrect_answers}
 
@@ -407,13 +409,11 @@ export default function Analytics() {
 
           </div>
 
-          {/* Performance Trend */}
+          {/* Learning Progress Chart */}
 
-          <section className="rounded-2xl border
-          border-border bg-surface p-6">
+          <section className="rounded-2xl border border-border bg-surface p-6">
 
-            <h2 className="text-xl
-            font-heading font-bold">
+            <h2 className="text-xl font-heading font-bold">
 
               Learning Progress
 
@@ -519,30 +519,35 @@ export default function Analytics() {
           {/* Difficulty-wise Performance */}
 
           <DifficultyPerformance
-          performance={analytics.difficulty_performance ?? []}
+            performance={
+              analytics.difficulty_performance ?? []
+            }
           />
-        
+
+          {/* Subject-wise Performance */}
+
           <SubjectPerformance
-            performance={analytics.subject_performance ?? []}
+            performance={
+              analytics.subject_performance ?? []
+            }
           />
 
           {/* Answer Accuracy */}
 
-          <section className="rounded-2xl border
-          border-border bg-surface p-6">
+          <section className="rounded-2xl border border-border bg-surface p-6">
 
-            <h2 className="text-xl
-            font-heading font-bold">
+            <h2 className="text-xl font-heading font-bold">
 
               Answer Accuracy
 
             </h2>
 
-            <div className="mt-6 flex
-            items-center justify-between">
+            <div className="mt-6 flex items-center justify-between">
 
               <span className="text-muted">
+
                 Overall Accuracy
+
               </span>
 
               <span className="font-bold text-primary">
@@ -553,16 +558,24 @@ export default function Analytics() {
 
             </div>
 
-            <div className="mt-3 h-3
-            rounded-full bg-zinc-800 overflow-hidden">
+            <div
+              className="mt-3 h-3 rounded-full bg-zinc-800 overflow-hidden"
+              role="progressbar"
+              aria-label="Overall accuracy"
+              aria-valuenow={analytics.overall_accuracy}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
 
               <div
-                className="h-full rounded-full
-                bg-primary transition-all duration-500"
+                className="h-full rounded-full bg-primary transition-all duration-500"
                 style={{
                   width: `${Math.min(
                     100,
-                    Math.max(0, analytics.overall_accuracy)
+                    Math.max(
+                      0,
+                      analytics.overall_accuracy
+                    )
                   )}%`,
                 }}
               />
@@ -571,31 +584,67 @@ export default function Analytics() {
 
           </section>
 
-          {/* Topic Analysis Placeholder */}
+          {/* Topic-wise Performance */}
 
-          <section className="rounded-2xl border
-          border-border bg-surface p-6">
+          <TopicPerformance topics={topics} />
 
-            <h2 className="text-xl
-            font-heading font-bold">
+          {/* Weak Topic Detection */}
 
-              Topic Performance
+          <section className="space-y-5">
 
-            </h2>
+            <div>
 
-            <p className="mt-3 text-sm text-muted">
+              <h2 className="text-xl font-heading font-semibold">
 
-              Detailed subject and topic-wise
-              analytics are not connected yet.
+                Focus Areas
 
-            </p>
+              </h2>
+
+              <p className="mt-2 text-sm text-muted">
+
+                Topics that need additional practice.
+
+              </p>
+
+            </div>
+
+            {weakTopics.length === 0 ? (
+
+              <div className="rounded-2xl border border-border bg-surface p-6">
+
+                <p className="text-sm text-muted">
+
+                  No weak topics detected yet.
+                  Continue practising quizzes to
+                  build your learning profile.
+
+                </p>
+
+              </div>
+
+            ) : (
+
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+
+                {weakTopics.map((topic) => (
+
+                  <WeakTopicCard
+                    key={topic.id}
+                    topic={topic}
+                    basePath={basePath}
+                  />
+
+                ))}
+
+              </div>
+
+            )}
 
           </section>
 
           {/* Learning Recommendations */}
 
-          <section className="rounded-2xl border
-          border-primary/20 bg-primary/5 p-6 md:p-8">
+          <section className="rounded-2xl border border-primary/20 bg-primary/5 p-6 md:p-8">
 
             <div className="flex items-center gap-3">
 
@@ -604,8 +653,7 @@ export default function Analytics() {
                 className="text-primary"
               />
 
-              <h2 className="text-xl
-              font-heading font-bold">
+              <h2 className="text-xl font-heading font-bold">
 
                 Learning Recommendations
 
@@ -613,8 +661,7 @@ export default function Analytics() {
 
             </div>
 
-            <p className="mt-5 text-sm
-            text-muted leading-relaxed">
+            <p className="mt-5 text-sm text-muted leading-relaxed">
 
               Review incorrect answers and their
               explanations. Practise regularly to
@@ -623,10 +670,8 @@ export default function Analytics() {
             </p>
 
             <Link
-              to="/dashboard/quizzes"
-              className="mt-6 inline-flex items-center
-              gap-2 rounded-xl bg-primary
-              text-black px-6 py-3 font-semibold"
+              to={`${basePath}/quizzes`}
+              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary text-black px-6 py-3 font-semibold"
             >
 
               Practise More
@@ -636,6 +681,8 @@ export default function Analytics() {
             </Link>
 
           </section>
+
+          {/* Footer */}
 
           <p className="text-xs text-muted text-center">
 
