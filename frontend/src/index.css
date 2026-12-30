@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@theme {
+    --color-primary: #BEF264;
+    --color-background: #09090B;
+    --color-surface: #18181B;
+    --color-foreground: #FAFAFA;
+    --color-muted: #A1A1AA;
+    --color-border: #27272A;
+}
+
+@layer base {
+    body {
+        background-color: var(--color-background);
+        color: var(--color-foreground);
+    }
+
+    :where(a, button, [role="button"]).bg-primary {
+        color: var(--color-background);
+    }
+}
