@@ -61,6 +61,7 @@ Each question must contain:
 - explanation
 - source_text
 - page_number
+- topic
 
 Study material:
 {source_data}
